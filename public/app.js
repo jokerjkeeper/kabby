@@ -707,8 +707,11 @@
       scrollback: 5000,
       allowProposedApi: true,
     });
+    // 複製（Ctrl+C 有選取時複製、OSC 52）見 term-clipboard.js；host 建好後才掛，先給個放行的預設
+    let handleCopyKey = () => true;
     // 這些組合鍵保留給 kabby（切 tab / split / 關 pane），xterm 不處理
     term.attachCustomKeyEventHandler((e) => {
+      if (!handleCopyKey(e)) return false;
       if (e.type === 'keydown' && e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey) {
         // KeyV = 語音輸入快捷鍵（voice.js 攔在 capture 階段），這裡再擋一次保險
         if (['ArrowLeft', 'ArrowRight', 'KeyD', 'KeyE', 'KeyW', 'KeyB', 'KeyV'].includes(e.code)) return false;
@@ -724,6 +727,7 @@
     host.className = 'term-host';
     leaf.el.appendChild(host);
     term.open(host);
+    if (window.KabbyTermClipboard) handleCopyKey = KabbyTermClipboard.attach(term, host, showToast);
     leaf.host = host;
     leaf.term = term;
     leaf.fit = fit;
@@ -1681,6 +1685,7 @@
     if (navigator.clipboard && window.isSecureContext) {
       return navigator.clipboard.writeText(text).then(() => true).catch(() => false);
     }
+    const prevFocus = document.activeElement;   // 複製完把焦點還回去（例如終端），不然打字會打不進去
     try {
       const ta = document.createElement('textarea');
       ta.value = text;
@@ -1691,6 +1696,7 @@
       ta.remove();
       return Promise.resolve(ok);
     } catch { return Promise.resolve(false); }
+    finally { if (prevFocus && prevFocus.focus) try { prevFocus.focus(); } catch {} }
   }
 
   function roleLink(pw) {

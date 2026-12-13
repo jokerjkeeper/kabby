@@ -275,6 +275,11 @@
       });
       const termSide = document.getElementById('term-side');
       term.open(termSide);
+      // 複製：有選取時 Ctrl+C 複製、OSC 52（見 term-clipboard.js）。
+      // 唯讀訪客也能複製；Ctrl+C 沒選取時交給 onData（可寫才會真的送 ^C）
+      if (window.KabbyTermClipboard) {
+        term.attachCustomKeyEventHandler(KabbyTermClipboard.attach(term, termSide, showToast));
+      }
       term.onData((data) => {
         if (!allowWrite) return;   // 前端輔助；伺服器端也會擋
         if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'input', data }));
