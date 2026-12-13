@@ -49,6 +49,13 @@
     ['mousedown', 'mouseup', 'keydown', 'touchend'].forEach((type) =>
       hostEl.addEventListener(type, markInteraction, { capture: true, passive: true }));
 
+    // 保住 Shift+拖曳 的選取：cc 開了「任何移動都回報」的滑鼠追蹤（?1003h），而 xterm 把滑鼠回報
+    // 當成使用者輸入、一有輸入就清掉選取（SelectionService onUserInput）→ 放開滑鼠後稍微一動，選取就沒了。
+    // 有選取、且沒按著滑鼠鍵時，攔下 mousemove 不讓 xterm 回報；點一下（mousedown）照常送出並清掉選取。
+    hostEl.addEventListener('mousemove', (e) => {
+      if (e.buttons === 0 && term.hasSelection()) e.stopPropagation();
+    }, { capture: true });
+
     if (window.ClipboardAddon) {
       term.loadAddon(new window.ClipboardAddon.ClipboardAddon(undefined, {
         readText: async () => '',
