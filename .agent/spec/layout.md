@@ -14,7 +14,18 @@
 | `temp/`、`tmp/` | 暫存，不進版控 |
 | `raw/`、`wiki/`、`outputs/` | wiki pack：原始來源 / 知識庫 / 查詢產出 |
 | `spec/`、`specs/` | 需求 / 規格文件 |
+| `verification/` | verification pack：驗收紀錄（meta.json、截圖、HTML 報告） |
 | `node_modules/`、`dist/`、`build/`、`out/`、`coverage/`、`venv/`、`Library/`、`Temp/`、`obj/`、`bin/`… | 依賴與建置產物 |
+
+## `.agent/` 內的對話歸檔
+
+| 位置 | 用途 |
+|---|---|
+| `.agent/conv/conv_<主題>.md` | 暫存與 AI（claude、codex…）的討論內容：尚未定案、討論到一半、還不打算馬上動工的對話（設計構想、方案比較…），供日後接續 |
+
+- 這裡的內容**不是**已定案的規格或待辦：不自動載入、不當成要執行的任務；用戶指定主題或要求接續時才讀。
+- 討論定案後，結論移到正式位置（`.agent/spec/`、`docs/`、`spec/`、session 待辦或工單），conv 檔留作紀錄。
+- 有安裝 dev-base 時用 `conv` skill 建立 / 載入；沒有時照同樣檔名手動存放即可。
 
 ## 規則
 

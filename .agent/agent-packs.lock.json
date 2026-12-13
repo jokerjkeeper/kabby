@@ -3,22 +3,51 @@
   "packs": {
     "git-spec": {
       "name": "Git 提交規範",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "source": {
+        "id": "primary",
         "kind": "local",
         "version": "local"
       },
       "params": {},
       "preset": null,
-      "installedAt": "2026-10-16T02:23:08.994Z",
+      "installedAt": "2026-12-13T08:25:04.220Z",
       "files": {
-        ".agent/spec/git.md": "df7cc9681223685d2e82376fa5408728bfdbdb1a5965a72b513d3ba751ee66b2"
+        ".agent/capabilities/skills/git/SKILL.md": "f22f74f3bb38551e1924055605508ed59e315de585b2aee2316e1a3801e0b3c9",
+        ".agent/spec/git.md": "3e4dbb85e239e6d316b621be193c244e88d97da5704ce2a945c713e71b18c6db"
       },
-      "entries": {}
+      "entries": {
+        ".claude/skills/git/SKILL.md": "061c82712563e4d130587750041b3454678a26cda3cf3f7ce404de883ae80f21",
+        ".agents/skills/git/SKILL.md": "061c82712563e4d130587750041b3454678a26cda3cf3f7ce404de883ae80f21"
+      },
+      "skills": [
+        "git"
+      ],
+      "specs": [
+        {
+          "file": "git.md",
+          "title": "Git 提交規範（通用）",
+          "load": "auto",
+          "when": "任何 commit 之前"
+        },
+        {
+          "file": "git-project.md",
+          "title": "Git 本專案現況（分支 / push / 例外）",
+          "load": "auto",
+          "when": "任何 commit、開分支或 push 之前；專案自有，可直接修改"
+        },
+        {
+          "file": "modules.json",
+          "title": "模組受控詞表",
+          "load": "ondemand",
+          "when": "決定 commit 的模組 tag、wiki feature 的模組層時"
+        }
+      ],
+      "blocks": []
     },
     "agent-env": {
       "name": "Agent 環境（claude / codex / opencode）",
-      "version": "1.1.0",
+      "version": "1.3.0",
       "source": {
         "id": "primary",
         "kind": "local",
@@ -32,11 +61,11 @@
         ]
       },
       "preset": null,
-      "installedAt": "2026-10-26T09:10:29.929Z",
+      "installedAt": "2026-12-13T08:25:04.211Z",
       "files": {
         ".agent/agent-env.json": "bb5db19acdb71d45e99f2bc2b7cd2095fbda14270af8c37c5d77218dbd1351a4",
         ".agent/scripts/sync_agent_skills.py": "896aa8d1d226b8c6f31bb8370647d592521dccac37ec72c27ed0b84bfbc9dd08",
-        ".agent/spec/layout.md": "20604e4feff4ec40eaf884537f52bea4e011ab54708a5dc2ba362be25008f545"
+        ".agent/spec/layout.md": "23d8041cdb04bc5fb2322537566c075d3a6d7f5e095b57480e23be2810966147"
       },
       "entries": {},
       "skills": [],
@@ -54,7 +83,7 @@
     },
     "dev-base": {
       "name": "開發基礎規範（規則 + Session）",
-      "version": "1.0.0",
+      "version": "1.2.0",
       "source": {
         "id": "primary",
         "kind": "local",
@@ -62,9 +91,9 @@
       },
       "params": {},
       "preset": null,
-      "installedAt": "2026-10-26T09:10:29.938Z",
+      "installedAt": "2026-12-13T08:25:04.229Z",
       "files": {
-        ".agent/capabilities/skills/save/SKILL.md": "351aecb190e847e367823a79a0f4a69ca6f26dc099eec491aa4d2e61280f4a94",
+        ".agent/capabilities/skills/save/SKILL.md": "cc3de57e2c5d686139dbfeddb6d2ba3c02a7fa225a66797d721f923329e28127",
         ".agent/capabilities/skills/resume/SKILL.md": "4c8eecf05b8fb3ac7d083b9b559c1552290e2001ff84a8e5125a89778e3aaa77",
         ".agent/capabilities/skills/bye/SKILL.md": "9c0d9f5991c64d7888cad40fb1dea33d6823fb7c9ae9fdc4ce91a3ca3ada7e04",
         ".agent/capabilities/skills/task/SKILL.md": "7c8b5e847b70c7e43a6e65bf8b469fda36a5065e9a175494e80e542c03eeb53e",
@@ -74,11 +103,11 @@
         ".agent/capabilities/skills/readme/SKILL.md": "a11802540a5f637612d0309ab1791ac4466ff15663c6ff80c718378420900a2e",
         ".agent/capabilities/skills/review/SKILL.md": "03a35f30492fb0db6ef477a56c0deedb0b8ec03fbe251f7837a4bc30c6d06db5",
         ".agent/spec/coding.md": "5e924800abc58881235e86b94c59646cf4d47ad7f018ec7d3abaf528df275bc5",
-        ".agent/spec/session.md": "d8dc1b6a597500da5335b9473501b66eca268eec70e6c9fd58122ebd7cd84733"
+        ".agent/spec/session.md": "448dcbc22899cbcd9efff37c7c95b9e0de0adb71bb13319ac777f8a8a69b2653"
       },
       "entries": {
-        ".claude/skills/save/SKILL.md": "683359d14d63d91bfe507c1c4aefb71ca88c9e589991e953eb3a69268c9a0e44",
-        ".agents/skills/save/SKILL.md": "683359d14d63d91bfe507c1c4aefb71ca88c9e589991e953eb3a69268c9a0e44",
+        ".claude/skills/save/SKILL.md": "cd78ef3cfb027f554288236bee4ef55e3d05be1587d26726f07b401fd4620608",
+        ".agents/skills/save/SKILL.md": "cd78ef3cfb027f554288236bee4ef55e3d05be1587d26726f07b401fd4620608",
         ".claude/skills/resume/SKILL.md": "0008463fb59041c3777dafd16963cffd884619e12f994cd9555940e23a6bc32c",
         ".agents/skills/resume/SKILL.md": "0008463fb59041c3777dafd16963cffd884619e12f994cd9555940e23a6bc32c",
         ".claude/skills/bye/SKILL.md": "e6f8a0839e59f967128ba5ebc7dcfd36b9ed3d4eb2f2abb2c6bf056698ec5c80",
@@ -195,6 +224,32 @@
         }
       ],
       "blocks": []
+    },
+    "codegraph": {
+      "name": "CodeGraph 索引",
+      "version": "1.2.0",
+      "source": {
+        "id": "primary",
+        "kind": "local",
+        "version": "local"
+      },
+      "params": {},
+      "preset": null,
+      "installedAt": "2026-12-13T08:25:04.238Z",
+      "files": {
+        ".agent/capabilities/skills/code-intel/SKILL.md": "81b345a2aa3022a9b8367fa5cc0f99f23a52c3c1bcd53b9c978f24af0453f276"
+      },
+      "entries": {
+        ".claude/skills/code-intel/SKILL.md": "758f6deded85058c597ff316f37d133007dfa6a786d68410543ee5d42d1abe1f",
+        ".agents/skills/code-intel/SKILL.md": "758f6deded85058c597ff316f37d133007dfa6a786d68410543ee5d42d1abe1f"
+      },
+      "skills": [
+        "code-intel"
+      ],
+      "specs": [],
+      "blocks": [
+        "AGENTS.md"
+      ]
     }
   }
 }

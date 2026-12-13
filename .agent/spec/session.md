@@ -3,13 +3,14 @@
 > AgentPacks dev-base 規範。claude / codex / opencode 共用同一套檔案；
 > 用戶在多台電腦（公司 / 家裡）之間切換，**三種檔案都進版控**，靠 git 同步。
 
-## 一、三層檔案
+## 一、檔案分層
 
 | 檔案 | 內容 | 寫法 | 載入 |
 |---|---|---|---|
-| `.agent/session.md` | **現況快照**：狀態、當前任務、待辦、阻塞、近期決策 | 覆蓋，**≤ 100 行** | Claude Code 經 AGENTS.md 的 `@` 匯入自動載入；其他 agent session 開始時自行讀取 |
+| `.agent/session.md` | **現況快照**：狀態、當前任務、待辦、阻塞、近期決策 | 覆蓋，**≤ 300 行** | Claude Code 經 AGENTS.md 的 `@` 匯入自動載入；其他 agent session 開始時自行讀取 |
 | `.agent/session-log/YYYY-MM.md` | 歷史：每次存檔前被取代的舊快照 | 只追加，不改舊內容 | 需要查歷史時才讀 |
 | `.agent/ROADMAP.md` | 階段劃分、週誌、跨 session 重要決策 | `roadmap` skill 維護 | 需要時才讀 |
+| `.agent/conv/conv_<主題>.md` | 對話歸檔：討論到一半的 session 對話（背景、結論、技術細節、後續行動），供日後接續 | `conv` skill 建立，接續時追加 | 用戶 `/conv <主題>` 或要求接續時才讀 |
 
 - `.agent/session-log/legacy-claude.md`、`legacy-codex.md`：從舊位置（`.claude/session.md`、`.codex/session.md`）搬來的原始紀錄，保留不改。
 - 舊位置 `.claude/session.md`、`.codex/session.md`、`.claude/docs/ROADMAP.md` 停用，不得再寫入。
@@ -39,9 +40,9 @@
 - <問題> — <狀態>
 ```
 
-## 三、長度上限：100 行
+## 三、長度上限：300 行
 
-- 整份快照不超過 **100 行**。超過時先精簡再寫入：
+- 整份快照不超過 **300 行**。超過時先精簡再寫入：
   - 「本次完成」只留這次 session 的項目，合併瑣碎項。
   - 已完成的待辦移除；「近期決策」超過 5 筆時，較舊且仍重要的移到 ROADMAP「重要決策」。
   - 長篇說明、log、程式片段不放快照；需要保留就寫進 session-log 或 `docs/`。
@@ -59,7 +60,7 @@
    <舊快照全文，標題層級原樣>
    ```
    月份檔不存在就建立，第一行寫 `# Session Log YYYY-MM`。
-3. 覆蓋寫入新快照（≤ 100 行）。
+3. 覆蓋寫入新快照（≤ 300 行）。
 
 ## 五、多 agent / 多電腦
 
@@ -73,7 +74,7 @@
 
 1. 每個 legacy 檔取**最新的一份快照**（舊格式是一再插在檔首的 `# Session 進度記錄` 區塊，通常第一個就是最新；以「最後更新」時間為準）。
 2. 多個 legacy 檔（例 claude 與 codex 各自長了一段）→ 依時間合併：最新狀態為主，另一邊仍未完成的待辦與問題併入。
-3. 依第二節格式寫出第一份快照（≤ 100 行），向用戶摘要合併了哪些來源。legacy 檔不修改。
+3. 依第二節格式寫出第一份快照（≤ 300 行），向用戶摘要合併了哪些來源。legacy 檔不修改。
 
 ## 七、Session-log 的增長
 

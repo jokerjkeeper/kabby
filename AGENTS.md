@@ -31,6 +31,9 @@
 
 | 規範 | 檔案 | 載入 | 什麼時候要讀 |
 |---|---|---|---|
+| Git 提交規範（通用） | `.agent/spec/git.md` | 自動 | 任何 commit 之前 |
+| Git 本專案現況（分支 / push / 例外） | `.agent/spec/git-project.md` | 自動 | 任何 commit、開分支或 push 之前；專案自有，可直接修改 |
+| 模組受控詞表 | `.agent/spec/modules.json` | 按需 | 決定 commit 的模組 tag、wiki feature 的模組層時 |
 | 專案目錄約定（非程式目錄） | `.agent/spec/layout.md` | 自動 | 新增頂層目錄、放文件 / 設計稿 / 暫存檔，或判斷哪裡是程式碼時 |
 | 通用開發規則 | `.agent/spec/coding.md` | 自動 | 寫程式、搜尋檔案、串接 API、執行任務時 |
 | Session 進度規範（快照 / 歷史 / ROADMAP） | `.agent/spec/session.md` | 按需 | 寫入或整理 .agent/session.md、session-log、ROADMAP 時（save / resume / roadmap skill 會讀） |
@@ -40,6 +43,8 @@
 
 Claude Code 會展開下列匯入行；codex / opencode 不展開，請依上表直接開檔閱讀。
 
+@.agent/spec/git.md
+@.agent/spec/git-project.md
 @.agent/spec/layout.md
 @.agent/spec/coding.md
 
@@ -51,7 +56,8 @@ Claude Code 會展開下列匯入行；codex / opencode 不展開，請依上表
 
 | skill | 套件 | 用途 |
 |---|---|---|
-| `save` | dev-base | 存檔 session 進度：舊快照追加到 .agent/session-log/YYYY-MM.md，再覆蓋寫入新的 .agent/session.md（≤10… |
+| `git` | git-spec | 「git commit 本次內容」——從雜亂工作區只把「某個功能」乾淨地 commit。辨識檔案(純/混/build-config)、選擇性 stage(混檔只… |
+| `save` | dev-base | 存檔 session 進度：舊快照追加到 .agent/session-log/YYYY-MM.md，再覆蓋寫入新的 .agent/session.md（≤30… |
 | `resume` | dev-base | 恢復上次的工作狀態：讀 .agent/session.md 摘要進度並確認待辦；快照不存在但有舊紀錄（session-log/legacy-*.md）時，先合併… |
 | `bye` | dev-base | 結束 session：先執行 save 存檔進度，再告別。當用戶呼叫 /bye、說「今天先到這 / 收工 / 結束」時觸發。 |
 | `task` | dev-base | 把目前專案進度整理成 agent 的任務清單（task / todo 工具），標示狀態與依賴。當用戶呼叫 /task、說「列出任務 / 建立任務清單 / 追蹤進… |
@@ -65,16 +71,30 @@ Claude Code 會展開下列匯入行；codex / opencode 不展開，請依上表
 | `wp-attach` | wp-skills | 把一個或多個 task id 追加到 .claude/api.conf 的 WEPAGES_TASK_IDS 白名單（wepages task 綁定）。當用戶呼… |
 | `wp-cleanup` | wp-skills | 清理 .claude/api.conf 綁定中已 completed / cancelled / archived 的 task id。當用戶呼叫 /wp-cl… |
 | `auto-execute` | wp-skills | 自動執行 WePages 智能工單（Smart Tickets）：掃描 pending 工單、執行並把結果或討論問題寫回工單（透過 wepages MCP）。當… |
+| `code-intel` | codegraph | 初始化程式碼智能工具：安裝 / 設定 CodeGraph（及 C# 專案的 SharpLens）CLI 與 MCP，建立索引。當用戶呼叫 /code-intel… |
 <!-- agentpacks:index:end -->
 
 <!-- agentpacks:dev-base:start -->
 ## Session 進度（AgentPacks / dev-base）
 
 - **Session 開始**：先讀 `.agent/session.md`（現況快照），摘要進度並確認待辦；與目前 git 分支不一致時提醒用戶。
-- **Session 結束或用戶要求存檔**：用 `save` skill 覆蓋更新快照（舊快照先追加到 `.agent/session-log/YYYY-MM.md`），快照**不超過 100 行**。
+- **Session 結束或用戶要求存檔**：用 `save` skill 覆蓋更新快照（舊快照先追加到 `.agent/session-log/YYYY-MM.md`），快照**不超過 300 行**。
 - `.agent/session.md` 不存在、但 `.agent/session-log/legacy-*.md` 存在時：用 `resume` skill 從舊紀錄合併出第一份快照。
-- 中長期階段與跨 session 決策寫 `.agent/ROADMAP.md`（`roadmap` skill）。完整規範見 `.agent/spec/session.md`。
+- 中長期階段與跨 session 決策寫 `.agent/ROADMAP.md`（`roadmap` skill）。
+- 討論到一半、要留待之後接續的對話（設計討論、方案比較…）用 `conv` skill 存成 `.agent/conv/conv_<主題>.md`；只在用戶指定主題或接續時才讀，不自動載入。
+- 完整規範見 `.agent/spec/session.md`。
 - 舊位置 `.claude/session.md`、`.codex/session.md`、`.claude/docs/ROADMAP.md` 已停用，**不要再寫入**。
 
 @.agent/session.md
 <!-- agentpacks:dev-base:end -->
+
+<!-- agentpacks:codegraph:start -->
+## CodeGraph（AgentPacks / codegraph）
+
+本 repo 由 CodeGraph 建立索引（`.codegraph/`）。需要理解或定位程式碼時，**先用 CodeGraph，再 grep / 讀檔**：
+
+- **MCP 工具**（可用時）：`codegraph_explore` 一次回傳相關符號的原始碼與呼叫路徑；若列為 deferred，先用 tool search 載入。
+- **Shell**（一定可用）：`codegraph explore "<符號或問題>"`。
+- 索引由背景 daemon 自動更新；疑似過期時跑 `codegraph sync`。
+- 本機未安裝 CodeGraph CLI 或沒有 `.codegraph/codegraph.db` 時跳過，改用一般搜尋；是否建立索引由使用者決定（AgentPacks「Agent 套件」或 `/code-intel`）。
+<!-- agentpacks:codegraph:end -->
