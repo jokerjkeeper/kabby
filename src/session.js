@@ -61,6 +61,14 @@ class Session extends EventEmitter {
     this.resumeSessionId = providers.extractResumeSessionId(this.provider, spawnArgs);
     this.ccSessionId = null;   // 對話存檔 id 快取（daemon resolveConvoId 定位；/clear 後會換）
 
+    // 找不到執行檔就直接報錯（不然 Linux 上 spawn 會「成功」再無聲退出，畫面只會秒關）
+    if (!providers.isLaunchable(spawnCmd)) {
+      throw new Error(
+        `找不到執行檔 "${cmd || spawnCmd}"。${providers.cmdNotFoundHint(this.provider)}` +
+        `（用 nvm 時，全域套件跟著 Node 版本走：換版本後要在新版本下重裝）`
+      );
+    }
+
     try {
       this.proc = pty.spawn(spawnCmd, spawnArgs, {
         name: 'xterm-256color',
@@ -84,6 +92,7 @@ class Session extends EventEmitter {
     this.proc.onExit(({ exitCode, signal }) => {
       this.alive = false;
       this.exitCode = exitCode;
+      this.exitSignal = signal ?? null;
       this._broadcast({ type: 'exit', code: exitCode, signal });
       this.emit('exit', { exitCode, signal });
     });
@@ -96,6 +105,8 @@ class Session extends EventEmitter {
       ws.send(JSON.stringify({ type: 'termsize', cols: this.cols, rows: this.rows }));
       const replay = this.scrollback.dump();
       if (replay) ws.send(JSON.stringify({ type: 'output', data: replay }));
+      // 已結束的 session（registry 保留一段時間）：replay 完補送 exit，讓 client 看到最後輸出與 exit code
+      if (!this.alive) ws.send(JSON.stringify({ type: 'exit', code: this.exitCode, signal: this.exitSignal ?? null }));
     }
   }
 

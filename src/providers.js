@@ -95,6 +95,16 @@ function resolveCmd(provider, explicitCmd) {
   return resolveExecutable(p.binName) || p.defaultCmd;
 }
 
+/**
+ * resolveCmd 的結果是否真的能執行：必須是「有路徑且檔案存在」。
+ * resolveCmd 找不到時會原樣回傳裸指令名（或 defaultCmd），交給 spawn 在 Linux 上
+ * 會 fork 成功、exec 失敗 → 子程序無聲結束，使用者只看到 session 秒退；所以 spawn 前先擋。
+ */
+function isLaunchable(cmd) {
+  if (!cmd || !(path.isAbsolute(cmd) || /[\\/]/.test(cmd))) return false;
+  try { return fs.statSync(cmd).isFile(); } catch { return false; }
+}
+
 /** 找不到執行檔時給使用者看的提示（列出搜過的地方與設定方式） */
 function cmdNotFoundHint(provider) {
   const p = getProvider(provider);
@@ -178,6 +188,7 @@ module.exports = {
   defaultCmd,
   resolveCmd,
   resolveExecutable,
+  isLaunchable,
   cmdNotFoundHint,
   defaultArgs,
   appendResumeArgs,

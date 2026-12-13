@@ -95,6 +95,14 @@ function run() {
     assert.strictEqual(providers.resolveCmd('claude'), providers.defaultCmd('claude'));
     assert.ok(providers.cmdNotFoundHint('claude').includes('KABBY_CLAUDE_CMD'));
     console.log('  ✓ 都找不到退回 defaultCmd；錯誤提示含 KABBY_CLAUDE_CMD');
+
+    // isLaunchable：只有「有路徑且檔案存在」才算能啟動（裸指令名 / 不存在的路徑都擋）
+    assert.strictEqual(providers.isLaunchable(custom), true, '存在的完整路徑');
+    assert.strictEqual(providers.isLaunchable(providers.defaultCmd('claude')), false, '裸指令名（找不到時的退路）');
+    assert.strictEqual(providers.isLaunchable(path.join(tmp, 'nope', 'claude')), false, '不存在的路徑');
+    assert.strictEqual(providers.isLaunchable(tmp), false, '目錄不算');
+    assert.strictEqual(providers.isLaunchable(''), false);
+    console.log('  ✓ isLaunchable：裸指令名 / 不存在 / 目錄都不算能啟動');
   } finally {
     for (const [k, v] of Object.entries(saved)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
     fs.rmSync(tmp, { recursive: true, force: true });
